@@ -6,6 +6,6 @@ tests use in-memory SQLite and need no services.
 
 - Each Go block in the README that runs on its own is also an `Example` in `example_test.go`. Change both.
 - Behaviour that differs from propaganistas/laravel-phone goes under "Differences from PHP", with a test.
-- Add a line to `CHANGELOG.md` under `## Unreleased`.
+- Add a line to `CHANGELOG.md` under `## Unreleased`. Create that heading above the latest release if it is missing.
 - A real number that is judged wrongly is usually a metadata error. Reproduce it with nyaruka/phonenumbers
   alone and report it to [google/libphonenumber](https://github.com/google/libphonenumber).
