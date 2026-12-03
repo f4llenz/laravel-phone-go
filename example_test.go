@@ -9,6 +9,24 @@ import (
 	phone "github.com/f4llenz/laravel-phone-go"
 )
 
+func Example() {
+	n, err := phone.Parse("0470 12 34 56", "BE", "NL")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(n)                 // +32470123456
+	fmt.Println(n.International()) // +32 470 12 34 56
+	fmt.Println(n.National())      // 0470 12 34 56
+	fmt.Println(n.Country())       // BE
+	fmt.Println(n.Type())          // mobile
+	// Output:
+	// +32470123456
+	// +32 470 12 34 56
+	// 0470 12 34 56
+	// BE
+	// mobile
+}
+
 func ExampleParse() {
 	n, err := phone.Parse("012/34.56.78", "BE")
 	if err != nil {

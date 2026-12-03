@@ -1,16 +1,45 @@
-# laravel-phone-go
+# Laravel Phone for Go
+
+[![Latest version](https://img.shields.io/github/v/release/f4llenz/laravel-phone-go?style=flat-square)](https://github.com/f4llenz/laravel-phone-go/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/f4llenz/laravel-phone-go/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/f4llenz/laravel-phone-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/f4llenz/laravel-phone-go.svg)](https://pkg.go.dev/github.com/f4llenz/laravel-phone-go)
 
 Phone number validation, E.164 normalisation and a model field type for
-[Laravel Go](https://laravel.com/go). A port of
+[Laravel Go](https://laravel.com/go). A community port of
 [propaganistas/laravel-phone](https://github.com/Propaganistas/Laravel-Phone) 6.1.0, built on
 [nyaruka/phonenumbers/v2](https://github.com/nyaruka/phonenumbers), the Go port of Google's
 libphonenumber.
 
-Status: not published yet. There is no tagged release.
+This is a v0 release, and so is Laravel Go: the API can change before v1.0.
+
+A rule for a form field:
+
+```go
+// A Belgian or Dutch mobile number.
+rule.Field(&f.Phone, rule.Required, phone.Rule{}.Country("BE", "NL").Mobile())
+```
+
+A value to store and format:
+
+```go
+n, err := phone.Parse("0470 12 34 56", "BE", "NL")
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(n)                 // +32470123456
+fmt.Println(n.International()) // +32 470 12 34 56
+fmt.Println(n.National())      // 0470 12 34 56
+fmt.Println(n.Country())       // BE
+fmt.Println(n.Type())          // mobile
+```
+
+[Installation](#installation) · [Validation](#validation) · [Normalising in a handler](#normalising-in-a-handler) ·
+[The value type](#the-value-type) · [Model field](#model-field) · [Typed request fields](#typed-request-fields) ·
+[From PHP to Go](#from-php-to-go) · [Differences from PHP](#differences-from-php) · [Metadata](#metadata)
 
 ## Installation
 
-Requires Go 1.27 and Laravel Go `go.laravel.com v0.1.1`.
+Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.1.2`.
 
 ```sh
 go get github.com/f4llenz/laravel-phone-go
@@ -437,8 +466,8 @@ These are deliberate.
 ## Metadata
 
 Which numbers are valid, and their types and regions, come from the libphonenumber metadata in the
-`nyaruka/phonenumbers/v2` version your `go.mod` selects. v2.1.0 carries metadata 9.0.44. Update it
-with:
+`nyaruka/phonenumbers/v2` version your `go.mod` selects. This package's `go.mod` sets the minimum
+version: v2.1.0, with metadata 9.0.44, at v0.1.0. Your application can select a newer one:
 
 ```sh
 go get -u github.com/nyaruka/phonenumbers/v2
@@ -449,17 +478,19 @@ unreadable or unsaveable. Two kinds of metadata change can: one that removes a n
 code, and one that changes a national-prefix rule so that the stored text no longer reads back as
 itself. Such a row fails to load.
 
-## Testing
+## Contributing
 
-```sh
-go test -race ./...
-```
-
-The tests use in-memory SQLite and need no services.
+See [CONTRIBUTING](CONTRIBUTING.md). To report a vulnerability, see [SECURITY](SECURITY.md).
 
 ## Changelog
 
 See [CHANGELOG](CHANGELOG.md).
+
+## Credits
+
+- [Propaganistas](https://github.com/Propaganistas) wrote [Laravel Phone](https://github.com/Propaganistas/Laravel-Phone), which this package ports.
+- [nyaruka/phonenumbers](https://github.com/nyaruka/phonenumbers) and Google's [libphonenumber](https://github.com/google/libphonenumber) read the numbers and hold the metadata.
+- For Rust, see [laravel-phone-rust](https://github.com/mischasigtermans/laravel-phone-rust).
 
 ## License
 
