@@ -21,10 +21,12 @@ var (
 )
 
 // Parse reads number and returns it when it is valid. A number in international format
-// ("+32 12 34 56 78") is read as written. A national number is read in each country in order; the
+// ("+32 12 34 56 78") is read as written; only when that fails (as for "+0032 12 34 56 78") is it
+// read with the countries, like a national number. A national number is read in each country in order; the
 // first country it is valid for wins. The countries only say how to read the number: Country
 // reports the region the number belongs to, which can differ ("8005550123" read with "CA" is a
-// US number). Country codes are ISO 3166-1 alpha-2 in any case; unknown codes are ignored.
+// US number). Country codes are libphonenumber region codes (ISO 3166-1 alpha-2, plus a few such
+// as AC, TA and XK) in any case; unknown codes are ignored.
 func Parse(number string, countries ...string) (Number, error) {
 	n, _, err := resolve(number, knownCountries(countries), false)
 	return n, err
@@ -57,9 +59,6 @@ func knownCountries(countries []string) []string {
 func resolve(number string, hints []string, lenient bool) (n Number, country string, err error) {
 	accept := func(p, c *phonenumbers.PhoneNumber, e164 string) (Number, string, error) {
 		country := phonenumbers.GetRegionCodeForNumber(c)
-		if country == phonenumbers.REGION_CODE_FOR_NON_GEO_ENTITY {
-			country = ""
-		}
 		if country == "" {
 			for _, h := range hints {
 				if phonenumbers.GetCountryCodeForRegion(h) == int(c.GetCountryCode()) {

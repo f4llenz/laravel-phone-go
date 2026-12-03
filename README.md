@@ -49,7 +49,8 @@ Packages: []laravel.Package{
 },
 ```
 
-Country codes are ISO 3166-1 alpha-2, in any case. A default country that libphonenumber does not
+Country codes are libphonenumber region codes, in any case: ISO 3166-1 alpha-2, plus a few such as
+`AC`, `TA` and `XK`. A default country that libphonenumber does not
 know stops the application at startup with an error that names it. `phone.From(ctx)` returns the
 settings of the running application.
 
@@ -178,8 +179,10 @@ fmt.Println(n.Country())       // BE
 fmt.Println(n.Type())          // fixed_line
 ```
 
-A number in international format is read as written, and the countries are not used. A national
-number needs at least one country. Unknown country codes are ignored:
+A number in international format is read as written, and the countries are not used. Only when
+that read fails, as for `+0032 12 34 56 78`, is the text read with the countries like a national
+number (with `BE` it is `+3212345678`). A national number needs at least one country. Unknown
+country codes are ignored:
 
 ```go
 // A national number is read in each country in order; the first one it is valid for wins.
@@ -270,7 +273,9 @@ fmt.Println(a == b)            // false: == compares it
 ## Model field
 
 `phone.Number` implements `sql.Scanner` and `driver.Valuer`, so it is a model field with nothing to
-register. The column holds E.164 as text:
+register. The column holds the number as text, in libphonenumber's E.164 format. A lenient parse
+or a stored value can be longer than E.164's 15 digits (`ParseLenient("+6421123456711111")`
+succeeds and is 17 characters), so do not size the column to 16 characters:
 
 ```go
 type Contact struct {

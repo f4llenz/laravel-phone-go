@@ -6,6 +6,7 @@ import (
 	"encoding"
 	"encoding/json"
 	jsonv2 "encoding/json/v2"
+	"strings"
 	"testing"
 
 	phone "github.com/f4llenz/laravel-phone-go"
@@ -47,6 +48,7 @@ func TestRead(t *testing.T) {
 		{in: "+3212345678", want: "+3212345678", valid: true},
 		{in: "+32 12 34 56 78", want: "+3212345678", valid: true},
 		{in: "tel:+32-12-34-56-78", want: "+3212345678", valid: true},
+		{in: "tel:+32-12-34-56-78;ext=12", want: "+3212345678", valid: true},
 		{in: "+5706012345678", want: "+576012345678", valid: true},
 		{in: "012345678", err: true},
 		{in: "+999123456", err: true},
@@ -66,7 +68,8 @@ func TestRead(t *testing.T) {
 				}
 			case err != nil:
 				t.Errorf("%s(%q): %v", r.name, tt.in, err)
-			case n.E164() != tt.want || n.IsValid() != tt.valid || n.IsZero() != (tt.want == ""):
+			case n.E164() != tt.want || strings.Contains(n.RFC3966(), ";ext=") ||
+				n.IsValid() != tt.valid || n.IsZero() != (tt.want == ""):
 				t.Errorf("%s(%q) = %q, valid %t; want %q, %t", r.name, tt.in, n, n.IsValid(), tt.want, tt.valid)
 			}
 		}
@@ -163,7 +166,8 @@ func TestJSONRoundTrip(t *testing.T) {
 				t.Errorf("%s: Marshal = %s, %v; want %s", c.name, b, err, tt.want)
 				continue
 			}
-			got := contact{Phone: alt, Alt: &alt, Work: alt}
+			other := parse(t, "+12125550123")
+			got := contact{Phone: alt, Alt: &other, Work: alt}
 			if tt.in.Work.IsZero() {
 				got.Work = phone.Number{}
 			}

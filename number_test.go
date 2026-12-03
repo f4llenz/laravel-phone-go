@@ -210,6 +210,9 @@ func TestExtension(t *testing.T) {
 	if n.RFC3966() != "tel:+32-12-34-56-78;ext=12" {
 		t.Errorf("RFC3966 = %q", n.RFC3966())
 	}
+	if n.Equal(parse(t, "+32470123456")) {
+		t.Errorf("%q Equal +32470123456", n)
+	}
 	if !n.Equal(plain) || n == plain {
 		t.Errorf("Equal = %t, == %t; want true, false", n.Equal(plain), n == plain)
 	}
@@ -319,9 +322,9 @@ func TestAllRegionsRoundTrip(t *testing.T) {
 			t.Errorf("%s: Parse(%q): %v", region, e164, err)
 			continue
 		}
-		stored, err := phone.Parse(n.String())
-		if err != nil || stored != n {
-			t.Errorf("%s: Parse(%q) = %q, %v; want %q", region, n.String(), stored, err, n)
+		var stored phone.Number
+		if err := stored.Scan(n.String()); err != nil || stored != n {
+			t.Errorf("%s: Scan(%q) = %q, %v; want %q", region, n.String(), stored, err, n)
 			continue
 		}
 		if stored.E164() != e164 || stored.National() != national {

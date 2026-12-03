@@ -30,7 +30,9 @@ type Package struct{ configure []func(cfg *Config) }
 type settings struct{ cfg Config }
 
 // New returns the package. Each configure function changes the settings read from the environment.
-func New(configure ...func(cfg *Config)) *Package { return &Package{configure: configure} }
+func New(configure ...func(cfg *Config)) *Package {
+	return &Package{configure: slices.Clone(configure)}
+}
 
 // Register implements laravel.Package.
 func (p *Package) Register(app *laravel.Registrar) error {

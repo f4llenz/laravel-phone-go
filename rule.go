@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -83,7 +84,13 @@ func (r Rule) Validate(ctx context.Context, field validation.Field) error {
 		if r.path == "" {
 			panic("validation: phone.Rule.CountryField must be used inside validation.For")
 		}
-		country = field.Other(r.path).String()
+		// A named string type may marshal to other text; Parse gets the string itself.
+		other := field.Other(r.path)
+		if v := reflect.ValueOf(other.Value); v.Kind() == reflect.String {
+			country = v.String()
+		} else {
+			country = other.String()
+		}
 	}
 	cfg := From(ctx)
 	_, err := r.check(cfg, field.String(), country)

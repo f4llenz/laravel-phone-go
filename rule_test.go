@@ -151,6 +151,7 @@ func TestRuleCountryField(t *testing.T) {
 		{"no list/blank national", nil, noList, "0470123456", "", ""},
 		{"no list/ZZ international", nil, noList, "+32470123456", "ZZ", ""},
 		{"no list/ZZ national", nil, noList, "0470123456", "ZZ", ""},
+		{"no list/001 non-geographic", nil, noList, "+80012345678", "001", ""},
 		{"no list/International/US with a Belgian number", nil, international, "+3212345678", "US", "+3212345678"},
 		{"no list/International/US national", nil, international, "2125550123", "US", "+12125550123"},
 	}...)
@@ -360,6 +361,39 @@ func TestRuleBuildersCopy(t *testing.T) {
 	}
 	if _, err := us.Parse(ctx, "+12125550123", ""); err != nil {
 		t.Errorf("BE,NL,DE,US: %v", err)
+	}
+
+	types := phone.Rule{}.Type(phone.TypeTollFree).Type(phone.TypePager).Type(phone.TypeVoIP)
+	mobile, _ := types.Type(phone.TypeMobile), types.Type(phone.TypeFixedLine)
+	if _, err := mobile.Parse(ctx, "+32470123456", ""); err != nil {
+		t.Errorf("Type(..., Mobile) after a sibling added FixedLine: %v", err)
+	}
+	notTypes := phone.Rule{}.NotType(phone.TypeTollFree).NotType(phone.TypePager).NotType(phone.TypeVoIP)
+	notFixed, _ := notTypes.NotType(phone.TypeFixedLine), notTypes.NotType(phone.TypeMobile)
+	if _, err := notFixed.Parse(ctx, "+32470123456", ""); err != nil {
+		t.Errorf("NotType(..., FixedLine) after a sibling added Mobile: %v", err)
+	}
+}
+
+type namedCountry string
+
+// MarshalText returns other text than the string itself, as a named type may.
+func (namedCountry) MarshalText() ([]byte, error) { return []byte("BE"), nil }
+
+func TestRuleCountryFieldNamedString(t *testing.T) {
+	t.Parallel()
+	ctx := newApp(t, phone.New()).Context()
+	f := struct {
+		Phone   string       `json:"phone"`
+		Country namedCountry `json:"country"`
+	}{"+3212345678", "US"}
+	r := phone.Rule{}.Country("BE").CountryField(&f.Country)
+	failures, err := validation.Validate(ctx, &f, rule.Field(&f.Phone, r))
+	if err != nil || len(failures) == 0 {
+		t.Errorf("Validate with country US = %v, %v; want a failure", failures, err)
+	}
+	if _, err := r.Parse(ctx, f.Phone, string(f.Country)); !errors.Is(err, phone.ErrInvalid) {
+		t.Errorf("Parse with country US = %v; want ErrInvalid", err)
 	}
 }
 
