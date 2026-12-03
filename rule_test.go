@@ -7,9 +7,13 @@ import (
 	"testing"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/config"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/middleware"
+	"go.laravel.com/routing"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
 
 	phone "github.com/f4llenz/laravel-phone-go"
 )
@@ -558,4 +562,73 @@ func TestRuleParse(t *testing.T) {
 			}
 		}
 	})
+}
+
+type namedPhone string
+
+// MarshalText returns other text than the string itself, as a named type may.
+func (namedPhone) MarshalText() ([]byte, error) { return []byte("+3212345678"), nil }
+
+func TestRuleNamedPhone(t *testing.T) {
+	t.Parallel()
+	ctx := newApp(t, phone.New()).Context()
+	f := struct {
+		Phone *namedPhone `json:"phone"`
+	}{new(namedPhone("bad"))}
+	r := phone.Rule{}.Country("BE")
+	failures, err := validation.Validate(ctx, &f, rule.Field(&f.Phone, r))
+	if err != nil || len(failures) == 0 {
+		t.Errorf("Validate of %q = %v, %v; want a failure", *f.Phone, failures, err)
+	}
+	if _, err := r.Parse(ctx, string(*f.Phone), ""); !errors.Is(err, phone.ErrInvalid) {
+		t.Errorf("Parse of %q = %v; want ErrInvalid", *f.Phone, err)
+	}
+}
+
+// boundCountry binds blank text to US, so its bound value differs from the input.
+type boundCountry string
+
+func (c *boundCountry) UnmarshalText(b []byte) error {
+	if *c = boundCountry(strings.TrimSpace(string(b))); *c == "" {
+		*c = "US"
+	}
+	return nil
+}
+
+type boundForm struct {
+	Phone   string       `json:"phone"`
+	Country boundCountry `json:"country"`
+}
+
+func (f *boundForm) phoneRule() phone.Rule {
+	return phone.Rule{}.Country("BE").CountryField(&f.Country)
+}
+
+func (f *boundForm) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Phone, f.phoneRule()))
+}
+
+func TestRuleBoundCountry(t *testing.T) {
+	t.Parallel()
+	client := laraveltest.New(t, laravel.Options{
+		Packages: []laravel.Package{phone.New()},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Remove(middleware.ConvertEmptyStrings{}) // so "" reaches the binder
+		},
+		Routes: laravel.Routes{API: func(route *routing.Router, _ *config.Config) {
+			route.Post("/bound", func(r *web.Request) *web.Response {
+				f, err := r.Validate[boundForm]()
+				if err != nil {
+					return web.Fail(err)
+				}
+				if _, err := f.phoneRule().Parse(r.Context(), f.Phone, string(f.Country)); err != nil {
+					return web.Fail(err)
+				}
+				return web.JSON(map[string]string{"country": string(f.Country)})
+			})
+		}},
+	})
+	client.PostJSON("/api/bound", map[string]string{"phone": "+3212345678", "country": "BE"}).AssertStatus(200)
+	client.PostJSON("/api/bound", map[string]string{"phone": "+3212345678", "country": ""}).
+		AssertStatus(422).AssertInvalid("phone")
 }

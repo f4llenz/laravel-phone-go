@@ -84,16 +84,10 @@ func (r Rule) Validate(ctx context.Context, field validation.Field) error {
 		if r.path == "" {
 			panic("validation: phone.Rule.CountryField must be used inside validation.For")
 		}
-		// A named string type may marshal to other text; Parse gets the string itself.
-		other := field.Other(r.path)
-		if v := reflect.ValueOf(other.Value); v.Kind() == reflect.String {
-			country = v.String()
-		} else {
-			country = other.String()
-		}
+		country = text(field.Other(r.path))
 	}
 	cfg := From(ctx)
-	_, err := r.check(cfg, field.String(), country)
+	_, err := r.check(cfg, text(field), country)
 	if errors.Is(err, ErrInvalid) {
 		return &validation.Failure{Rule: "phone", Message: cfg.Message}
 	}
@@ -118,6 +112,20 @@ func (r Rule) ResolveField(resolve func(ptr any) string) validation.Rule {
 		r.path = resolve(r.field)
 	}
 	return r
+}
+
+// text returns the string a handler passes to Parse: the bound value (Bound unwraps pointers), or
+// else the input value, when it is a string kind, so that a named string type's MarshalText cannot
+// change it; Field.String otherwise, as for a phone.Number field.
+func text(f validation.Field) string {
+	v := f.Value
+	if bound, ok := f.Bound(); ok {
+		v = bound
+	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.String {
+		return rv.String()
+	}
+	return f.String()
 }
 
 // check returns the number when it passes the rule, ErrInvalid when it does not, and another

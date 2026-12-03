@@ -130,3 +130,13 @@ func TestSettingsDoNotAlias(t *testing.T) {
 		}
 	})
 }
+
+func TestNewKeepsItsOwnCallbacks(t *testing.T) {
+	t.Parallel()
+	callbacks := []func(*phone.Config){func(cfg *phone.Config) { cfg.DefaultCountries = []string{"BE"} }}
+	pkg := phone.New(callbacks...)
+	callbacks[0] = func(cfg *phone.Config) { cfg.DefaultCountries = []string{"US"} }
+	if got := phone.From(newApp(t, pkg).Context()).DefaultCountries; !slices.Equal(got, []string{"BE"}) {
+		t.Errorf("DefaultCountries = %v after the caller replaced its callback; want [BE]", got)
+	}
+}
