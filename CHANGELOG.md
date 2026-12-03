@@ -2,9 +2,9 @@
 
 All notable changes will be documented here.
 
-## Unreleased
+## v0.1.0 - 2026-12-03
 
-- First version: a port of propaganistas/laravel-phone 6.1.0 for Laravel Go `v0.1.1`, on
-  `github.com/nyaruka/phonenumbers/v2` v2.1.0. Adds `phone.Rule` with `Rule.Parse`, the
-  `phone.Number` value type with `Parse`, `ParseLenient` and formatting, text, JSON and SQL encoding
-  for model fields, and the package with `PHONE_DEFAULT_COUNTRIES` and `Config`.
+- First release: a port of propaganistas/laravel-phone 6.1.0 for Laravel Go `v0.1.2`, on
+  `github.com/nyaruka/phonenumbers/v2` v2.1.0 (libphonenumber metadata 9.0.44). Adds `phone.Rule` with
+  `Rule.Parse`, the `phone.Number` value type with `Parse`, `ParseLenient` and formatting, text, JSON and SQL
+  encoding for model fields, and the package with `PHONE_DEFAULT_COUNTRIES` and `Config`.
