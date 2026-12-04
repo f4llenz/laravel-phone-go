@@ -2,6 +2,10 @@
 
 All notable changes will be documented here.
 
+## Unreleased
+
+- Requires Laravel Go `go.laravel.com v0.2.0` (was `v0.1.2`). No API change in this package.
+
 ## v0.1.0 - 2026-12-03
 
 - First release: a port of propaganistas/laravel-phone 6.1.0 for Laravel Go `v0.1.2`, on
