@@ -39,7 +39,7 @@ fmt.Println(n.Type())          // mobile
 
 ## Installation
 
-Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.1.2`.
+Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.2.0`.
 
 ```sh
 go get github.com/f4llenz/laravel-phone-go
