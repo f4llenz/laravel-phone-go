@@ -39,14 +39,15 @@ fmt.Println(n.Type())          // mobile
 
 ## Installation
 
-Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.2.0`.
+Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.3.0`.
 
 ```sh
 go get github.com/f4llenz/laravel-phone-go
 ```
 
-On Laravel Go `v0.1.2`, use v0.1.0: `go get github.com/f4llenz/laravel-phone-go@v0.1.0`. Later
-versions require `go.laravel.com v0.2.0`.
+On Laravel Go `v0.1.2`, use v0.1.0: `go get github.com/f4llenz/laravel-phone-go@v0.1.0`. On Laravel
+Go `v0.2.0`, use v0.1.1: `go get github.com/f4llenz/laravel-phone-go@v0.1.1`. Later versions require
+`go.laravel.com v0.3.0`.
 
 The package name is `phone`. Install it in `bootstrap/app.go`:
 
