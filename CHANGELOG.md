@@ -2,7 +2,7 @@
 
 All notable changes will be documented here.
 
-## Unreleased
+## v0.2.0 - 2026-12-18
 
 - Requires Laravel Go `go.laravel.com v0.4.0` (was `v0.2.0`). No API change in this package.
 - Requires `github.com/nyaruka/phonenumbers/v2` v2.1.2 (was v2.1.0), with libphonenumber metadata 9.0.45
