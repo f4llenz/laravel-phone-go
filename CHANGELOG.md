@@ -4,7 +4,10 @@ All notable changes will be documented here.
 
 ## Unreleased
 
-- Requires Laravel Go `go.laravel.com v0.3.0` (was `v0.2.0`). No API change in this package.
+- Requires Laravel Go `go.laravel.com v0.4.0` (was `v0.2.0`). No API change in this package.
+- Requires `github.com/nyaruka/phonenumbers/v2` v2.1.2 (was v2.1.0), with libphonenumber metadata 9.0.45
+  (was 9.0.44).
+- Requires `golang.org/x/net` v0.64.0 (was v0.62.0) for GO-2026-7051 and GO-2026-7052.
 - Documentation only: the README says which version to use on Laravel Go `v0.1.2`.
 
 ## v0.1.1 - 2026-12-04

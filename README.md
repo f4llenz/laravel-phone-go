@@ -39,7 +39,7 @@ fmt.Println(n.Type())          // mobile
 
 ## Installation
 
-Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.3.0`.
+Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.4.0`.
 
 ```sh
 go get github.com/f4llenz/laravel-phone-go
@@ -47,7 +47,7 @@ go get github.com/f4llenz/laravel-phone-go
 
 On Laravel Go `v0.1.2`, use v0.1.0: `go get github.com/f4llenz/laravel-phone-go@v0.1.0`. On Laravel
 Go `v0.2.0`, use v0.1.1: `go get github.com/f4llenz/laravel-phone-go@v0.1.1`. Later versions require
-`go.laravel.com v0.3.0`.
+`go.laravel.com v0.4.0`.
 
 The package name is `phone`. Install it in `bootstrap/app.go`:
 
@@ -471,7 +471,7 @@ These are deliberate.
 
 Which numbers are valid, and their types and regions, come from the libphonenumber metadata in the
 `nyaruka/phonenumbers/v2` version your `go.mod` selects. This package's `go.mod` sets the minimum
-version: v2.1.0, with metadata 9.0.44, at v0.1.0. Your application can select a newer one:
+version: v2.1.2, with metadata 9.0.45. Your application can select a newer one:
 
 ```sh
 go get -u github.com/nyaruka/phonenumbers/v2
