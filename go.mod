@@ -3,7 +3,7 @@ module github.com/f4llenz/laravel-phone-go
 go 1.27
 
 require (
-	github.com/nyaruka/phonenumbers/v2 v2.1.2
+	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	go.laravel.com v0.4.0
 )
 
