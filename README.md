@@ -39,15 +39,16 @@ fmt.Println(n.Type())          // mobile
 
 ## Installation
 
-Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.4.0`.
+Requires Go 1.27 or newer. Built and tested with Laravel Go `go.laravel.com v0.7.0`.
 
 ```sh
 go get github.com/f4llenz/laravel-phone-go
 ```
 
 On Laravel Go `v0.1.2`, use v0.1.0: `go get github.com/f4llenz/laravel-phone-go@v0.1.0`. On Laravel
-Go `v0.2.0`, use v0.1.1: `go get github.com/f4llenz/laravel-phone-go@v0.1.1`. Later versions require
-`go.laravel.com v0.4.0`.
+Go `v0.2.0`, use v0.1.1: `go get github.com/f4llenz/laravel-phone-go@v0.1.1`. On Laravel Go `v0.4.0`
+to `v0.6.0`, use v0.2.0: `go get github.com/f4llenz/laravel-phone-go@v0.2.0`. Later versions require
+`go.laravel.com v0.7.0`.
 
 The package name is `phone`. Install it in `bootstrap/app.go`:
 
@@ -145,6 +146,8 @@ used inside `validation.For`. Its value is trimmed and read in any case:
 
 The failure message is `Config.Message`. The framework fills in `:attribute` from the field name or
 its `Label`. For one field, wrap the rule: `rule.Message(phone.Rule{}, "Give a real :attribute.")`.
+To translate the message or a label, add its English text as a key in your application's `lang` files,
+such as `lang/es.json`, and register the files with `Translations` in `laravel.Options`.
 
 ## Normalising in a handler
 
@@ -406,7 +409,7 @@ empty text and fails it. Use `*phone.Number` for an optional typed field.
 | --- | --- |
 | `composer require`, the service provider | `go get`, `phone.New()` in `Packages` |
 | `Phone::setDefaultCountry(['BE', 'US'])` | `PHONE_DEFAULT_COUNTRIES=BE,US` or `Config.DefaultCountries` |
-| The `validation.phone` language line | `Config.Message`; `rule.Message` for one field |
+| The `validation.phone` language line | `Config.Message`, translated in `lang/*.json`; `rule.Message` for one field |
 | The `phone` rule and the `Phone` rule class | `phone.Rule`, see [Validation](#validation) |
 | The implicit `{field}_country` field | Not ported; use `CountryField` |
 | `new PhoneNumber($number, $country)`, `phone($number, $country)` | `phone.Parse(number, countries...)` |
@@ -463,7 +466,8 @@ These are deliberate.
   column if you prefer `nil`.
 - **`Type` with `NotType`.** PHP throws `LogicException`. Here both apply.
 - **Package and messages.** The PHP rule works without the service provider, and its message is
-  translated. Here the rule needs the package, and there is one message template.
+  translated. Here the rule needs the package, and there is one English message template, which your
+  application's `lang` files can translate.
 - **Unknown format country.** `FormatForCountry` and `FormatForMobileDialing` return
   `ErrUnknownCountry` where PHP throws.
 
@@ -471,7 +475,7 @@ These are deliberate.
 
 Which numbers are valid, and their types and regions, come from the libphonenumber metadata in the
 `nyaruka/phonenumbers/v2` version your `go.mod` selects. This package's `go.mod` sets the minimum
-version: v2.1.2, with metadata 9.0.45. Your application can select a newer one:
+version: v2.1.3, with metadata 9.0.46. Your application can select a newer one:
 
 ```sh
 go get -u github.com/nyaruka/phonenumbers/v2

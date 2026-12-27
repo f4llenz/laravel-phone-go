@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -439,6 +440,26 @@ func TestRuleMessage(t *testing.T) {
 					AssertStatus(422).AssertInvalidMessage("phone", tc.want)
 			}
 		})
+	}
+}
+
+// The framework translates the message template and the label by their English text.
+func TestRuleMessageTranslated(t *testing.T) {
+	t.Parallel()
+	client := laraveltest.New(t, laravel.Options{
+		Packages: []laravel.Package{phone.New()},
+		Translations: fstest.MapFS{"es.json": {Data: []byte(`{
+			"The :attribute field must be a valid number.": "El campo :attribute debe ser un número válido.",
+			"mobile number": "móvil"
+		}`)}},
+	}, laraveltest.Env(map[string]string{"APP_LOCALE": "es"}))
+	form := phoneForm{Phone: "nope"}
+	failed, err := validation.Validate(client.Context(), &form, rule.Field(&form.Phone, phone.Rule{}).Label("mobile number"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := failed.Messages("phone"), "El campo móvil debe ser un número válido."; len(got) != 1 || got[0] != want {
+		t.Errorf("messages %q, want %q", got, want)
 	}
 }
 
