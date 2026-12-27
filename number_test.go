@@ -73,7 +73,7 @@ func TestParse(t *testing.T) {
 		{"2125550123", []string{"CA"}, lenient, "+12125550123", "US", phone.TypeFixedLineOrMobile, true},
 		{"+12125550123", []string{"CA"}, lenient, "+12125550123", "US", phone.TypeFixedLineOrMobile, true},
 
-		// Canonical E.164 (D13).
+		// Canonical E.164: a number whose E.164 text reads back as another number is rejected.
 		{"006012345678", []string{"CO"}, strict, "", "", 0, false},
 		{"006012345678", []string{"CO"}, lenient, "", "", 0, false},
 		{"6012345678", []string{"CO"}, strict, "+576012345678", "CO", phone.TypeFixedLine, true},
